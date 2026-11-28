@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "./lib/optic/optic.css";
+@import "./lib/optic/align.css";
+
+@theme {
+  --color-bg: #100f0c;
+  --color-raised: #1b1914;
+  --color-ink: #f4f0e6;
+  --color-muted: #a39e92;
+  --color-faint: #7a756b;
+  --color-line: #343128;
+  --color-brass: #e0a15a;
+  --color-brass-ink: #2a1c0c;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", "Iowan Old Style", palatino, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-bg);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--color-brass);
+    color: var(--color-brass-ink);
+  }
+}
+
+.optic-thumb {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.optic-thumb::after {
+  content: "";
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 999px;
+  background: var(--color-brass);
+  box-shadow:
+    0 0 0 0.28rem var(--color-bg),
+    0 0 0 0.34rem var(--color-brass);
+}
+
+.optic-thumb:focus-visible {
+  outline: none;
+}
+
+.optic-thumb:focus-visible::after {
+  box-shadow:
+    0 0 0 0.28rem var(--color-bg),
+    0 0 0 0.34rem var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

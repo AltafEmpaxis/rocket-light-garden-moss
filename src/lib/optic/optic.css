@@ -1,0 +1,187 @@
+/*
+ * OPTIC — optical scale, computed once.
+ *
+ * r = sqrt(inline · block) / 11.3842
+ *     inline = (svi + lvi) / 2,  block = (svb + lvb) / 2
+ *     11.3842 = sqrt(14.4 × 9), the 1440×900 identity frame
+ *
+ * f = 1 + A(r) · tanh(B · ln r)
+ *     A eases from A− (below the frame) to A+ (above it)
+ *     tanh(x) = (exp(2x) − 1) / (exp(2x) + 1)
+ *
+ * Lanes (keep in sync with model.ts):
+ *   UI       A− 0.09  A+ 0.46  B 1.15     body, space ≤ 28px
+ *   Display  A− 0.26  A+ 0.62  B 1.05     heroes ≥ 72px
+ *   C-UI     A− 0.22  A+ 0.36  B 0.72     container inline
+ *   C-Disp   A− 0.38  A+ 0.52  B 0.80
+ *
+ * Typed length division (1vi / 1px) is Baseline Newly Available, late 2026.
+ * Where it is missing the registered properties stay at 1, so every token
+ * is just the authored rem size. No broken declarations, no resize listener.
+ *
+ * --optic-distance  multiplies the delta from 1. 1 = as designed.
+ *                   0 flattens the scale. ~1.4 pushes a far-field wall.
+ * --optic-root      reference pixels in 1rem. Default 16.
+ * --optic-r-override  set on .optic-scope to preview another viewport.
+ */
+
+@property --optic-r {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --optic-u {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --optic-ui {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --optic-display {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --optic-c-r {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --optic-c-u {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --optic-c-ui {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --optic-c-display {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --optic-distance {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --optic-root {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 16;
+}
+
+:root {
+  --optic-r: 1;
+  --optic-u: 0;
+  --optic-ui: 1;
+  --optic-display: 1;
+  --optic-c-r: 1;
+  --optic-c-u: 0;
+  --optic-c-ui: 1;
+  --optic-c-display: 1;
+  --optic-distance: 1;
+  --optic-root: 16;
+}
+
+@supports (opacity: calc(1px / 1px)) {
+  :root,
+  .optic-scope {
+    --optic-r: clamp(
+      0.02,
+      var(
+        --optic-r-override,
+        sqrt(((1svi + 1lvi) / 2 / 1px) * ((1svb + 1lvb) / 2 / 1px)) / 11.3842
+      ),
+      40
+    );
+    --optic-u: log(var(--optic-r));
+    --optic-ui: calc(
+      1 +
+        (
+          0.09 +
+            (0.46 - 0.09) *
+            (0.5 + 0.5 * ((exp(calc(6 * var(--optic-u))) - 1) / (exp(calc(6 * var(--optic-u))) + 1)))
+        ) *
+        ((exp(calc(2.3 * var(--optic-u))) - 1) / (exp(calc(2.3 * var(--optic-u))) + 1))
+    );
+    --optic-display: calc(
+      1 +
+        (
+          0.26 +
+            (0.62 - 0.26) *
+            (0.5 + 0.5 * ((exp(calc(6 * var(--optic-u))) - 1) / (exp(calc(6 * var(--optic-u))) + 1)))
+        ) *
+        ((exp(calc(2.1 * var(--optic-u))) - 1) / (exp(calc(2.1 * var(--optic-u))) + 1))
+    );
+    --optic-c-r: clamp(0.02, var(--optic-c-r-override, (1cqi / 1px) / 14.4), 40);
+    --optic-c-u: log(var(--optic-c-r));
+    --optic-c-ui: calc(
+      1 +
+        (
+          0.22 +
+            (0.36 - 0.22) *
+            (
+              0.5 +
+                0.5 *
+                ((exp(calc(6 * var(--optic-c-u))) - 1) / (exp(calc(6 * var(--optic-c-u))) + 1))
+            )
+        ) *
+        ((exp(calc(1.44 * var(--optic-c-u))) - 1) / (exp(calc(1.44 * var(--optic-c-u))) + 1))
+    );
+    --optic-c-display: calc(
+      1 +
+        (
+          0.38 +
+            (0.52 - 0.38) *
+            (
+              0.5 +
+                0.5 *
+                ((exp(calc(6 * var(--optic-c-u))) - 1) / (exp(calc(6 * var(--optic-c-u))) + 1))
+            )
+        ) *
+        ((exp(calc(1.6 * var(--optic-c-u))) - 1) / (exp(calc(1.6 * var(--optic-c-u))) + 1))
+    );
+  }
+
+  /* Recompute container lanes in the container's own context. */
+  .optic-fit {
+    --optic-c-r: clamp(0.02, var(--optic-c-r-override, (1cqi / 1px) / 14.4), 40);
+    --optic-c-u: log(var(--optic-c-r));
+    --optic-c-ui: calc(
+      1 +
+        (
+          0.22 +
+            (0.36 - 0.22) *
+            (
+              0.5 +
+                0.5 *
+                ((exp(calc(6 * var(--optic-c-u))) - 1) / (exp(calc(6 * var(--optic-c-u))) + 1))
+            )
+        ) *
+        ((exp(calc(1.44 * var(--optic-c-u))) - 1) / (exp(calc(1.44 * var(--optic-c-u))) + 1))
+    );
+    --optic-c-display: calc(
+      1 +
+        (
+          0.38 +
+            (0.52 - 0.38) *
+            (
+              0.5 +
+                0.5 *
+                ((exp(calc(6 * var(--optic-c-u))) - 1) / (exp(calc(6 * var(--optic-c-u))) + 1))
+            )
+        ) *
+        ((exp(calc(1.6 * var(--optic-c-u))) - 1) / (exp(calc(1.6 * var(--optic-c-u))) + 1))
+    );
+  }
+}
+
+.optic-box {
+  container-type: inline-size;
+}

@@ -1,0 +1,237 @@
+/*
+ * OPTIC align — live geometry. Keep in lockstep with align.ts.
+ *
+ * --o-px     visual inline padding = block padding + half the leading above the caps
+ * --o-pill   radius of a full pill = block padding + half the line
+ * --o-edge   r² (1 − π/4) / pill, the area a round end steals
+ * --o-inner  outer − border − padding, unless --o-share is 0
+ *
+ * π is native where the browser has it. The fallback is 1 − π/4.
+ */
+
+@property --o-edge-probe {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.o-btn,
+.o-line,
+.o-nest {
+  --o-py: 8px;
+  --o-r: 8px;
+  --o-border: 0px;
+  --o-icon: 1lh;
+  --o-pi-loss: 0.2146018366;
+  --o-px: calc(var(--o-py) + (1lh - 1cap) / 2);
+  --o-pill: calc(var(--o-py) + 0.5lh);
+  --o-edge: calc(var(--o-r) * var(--o-pi-loss) * var(--o-r) / max(1px, var(--o-pill)));
+  --o-edge-probe: var(--o-edge);
+}
+
+@supports (width: calc(1px * pi)) {
+  .o-btn,
+  .o-line,
+  .o-nest {
+    --o-pi-loss: calc(1 - pi / 4);
+  }
+}
+
+.o-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-px);
+  margin: 0;
+  padding-block: var(--o-py);
+  padding-inline: var(--o-px);
+  border-radius: var(--o-r);
+  border: var(--o-border) solid transparent;
+  background: var(--color-brass);
+  color: var(--color-brass-ink);
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.o-btn[data-variant="ghost"] {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+
+.o-btn > .o-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--o-icon);
+  height: var(--o-icon);
+  margin-inline: calc(var(--o-py) - var(--o-px));
+}
+
+.o-btn > .o-icon svg,
+.o-line > .o-icon svg,
+.o-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.o-btn[data-shape="pill"] {
+  --o-r: var(--o-pill);
+}
+
+.o-btn[data-shape="pill"] > .o-icon.o-end-start {
+  margin-inline-start: calc(var(--o-py) - var(--o-px) + var(--o-edge));
+}
+
+.o-btn[data-shape="pill"] > .o-icon.o-end-end {
+  margin-inline-end: calc(var(--o-py) - var(--o-px) + var(--o-edge));
+}
+
+.o-btn[data-shape="pill"] > .o-label.o-end-start {
+  margin-inline-start: var(--o-edge);
+}
+
+.o-btn[data-shape="pill"] > .o-label.o-end-end {
+  margin-inline-end: var(--o-edge);
+}
+
+.o-label {
+  position: relative;
+}
+
+.o-cap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1cap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.o-edge-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--o-edge-probe);
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Icon locked to the first line, not the middle of a wrapping block. */
+.o-line {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--o-px);
+  padding-block: var(--o-py);
+  padding-inline: var(--o-px);
+}
+
+.o-line > .o-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--o-icon);
+  height: var(--o-icon);
+  margin-block: calc((1lh - var(--o-icon)) / 2);
+  margin-inline: calc((1cap - var(--o-icon)) / 2);
+}
+
+.o-line > .o-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.o-nest {
+  --o-outer: 24px;
+  --o-pad: 8px;
+  --o-own: 8px;
+  --o-share: 1;
+  --o-inner: max(0px, var(--o-outer) - var(--o-pad) - var(--o-border));
+  border-style: solid;
+  border-color: var(--color-line);
+  border-width: var(--o-border);
+  border-radius: var(--o-outer);
+  padding: var(--o-pad);
+  background: var(--color-raised);
+}
+
+.o-nest[data-share="0"] {
+  --o-inner: var(--o-own);
+}
+
+.o-item {
+  border-radius: var(--o-inner, 0px);
+}
+
+.o-btn:focus-visible,
+.o-line:focus-visible,
+.o-tab:focus-visible,
+.o-field:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 2px;
+}
+
+.o-tabs {
+  scrollbar-width: none;
+}
+
+.o-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.o-glide {
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.o-arrow {
+  transition:
+    width 272ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 272ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.o-disclose {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.o-disclose[data-open="1"] {
+  grid-template-rows: 1fr;
+}
+
+.o-disclose > .o-disclose-clip {
+  overflow: hidden;
+}
+
+.o-tl {
+  --tl-bg: var(--color-raised);
+  --tl-ink: var(--color-ink);
+  --tl-muted: var(--color-muted);
+  --tl-faint: var(--color-faint);
+  --tl-line: var(--color-line);
+  --tl-accent: var(--color-brass);
+  --tl-accent-ink: var(--color-brass-ink);
+  background: var(--tl-bg);
+  color: var(--tl-ink);
+}
+
+.o-tl[data-theme="light"] {
+  --tl-bg: var(--color-ink);
+  --tl-ink: var(--color-bg);
+  --tl-muted: color-mix(in oklab, var(--color-bg) 64%, var(--color-ink));
+  --tl-faint: color-mix(in oklab, var(--color-bg) 48%, var(--color-ink));
+  --tl-line: color-mix(in oklab, var(--color-bg) 14%, var(--color-ink));
+}
+
+.o-tl[data-accent="steel"] {
+  --tl-accent: color-mix(in oklab, var(--color-brass) 28%, #7f97a8);
+  --tl-accent-ink: #12161a;
+}

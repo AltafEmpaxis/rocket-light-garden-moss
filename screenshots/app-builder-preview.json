@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "OPTIC",
+      "hasCanvas": false,
+      "bodyTextLen": 3488,
+      "bodyTextHash": "98a4ea8e18adb7de64841490759c94377a558ecfdcea14d19350b5b4f86cf3b1",
+      "bodyTextPrefix": "OPTIC Measuring This screen Watch Phone Desk Wall Viewing distan",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "OPTIC",
+      "hasCanvas": false,
+      "bodyTextLen": 3488,
+      "bodyTextHash": "98a4ea8e18adb7de64841490759c94377a558ecfdcea14d19350b5b4f86cf3b1",
+      "bodyTextPrefix": "OPTIC Measuring This screen Watch Phone Desk Wall Viewing distan",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
